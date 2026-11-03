@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-product
+  labels:
+    {{- include "cloudcart.labels" . | nindent 4 }}
+    app: product-service
+spec:
+  replicas: {{ .Values.product.replicaCount }}
+  selector:
+    matchLabels:
+      app: product-service
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: product-service
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      containers:
+        - name: product-service
+          image: "{{ .Values.product.image.repository }}:{{ .Values.product.image.tag }}"
+          imagePullPolicy: {{ .Values.product.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.product.containerPort }}
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.product.readinessProbe.path }}
+              port: http
+            initialDelaySeconds: {{ .Values.product.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.product.readinessProbe.periodSeconds }}

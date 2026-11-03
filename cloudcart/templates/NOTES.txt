@@ -1,0 +1,15 @@
+CloudCart has been installed.
+
+Check the resources:
+  kubectl get pods
+  kubectl get services
+
+Frontend access (NodePort):
+  minikube service {{ .Release.Name }}-frontend --url
+
+Alternatively, use port-forward:
+  kubectl port-forward service/{{ .Release.Name }}-frontend 8080:{{ .Values.frontend.service.port }}
+  Then open http://localhost:8080
+
+Backend service DNS inside the cluster:
+  {{ .Release.Name }}-product:{{ .Values.product.service.port }}
